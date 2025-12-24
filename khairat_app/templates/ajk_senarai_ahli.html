@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Khairat | AJK Senarai Ahli</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .topbar {
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+      }
+      .topbar h1 {
+        color: green;
+      }
+      .logout-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background-color: #e2e2e2;
+      }
+      .wrapper {
+        display: flex;
+        margin-top: 60px;
+        height: calc(100vh - 60px);
+      }
+      .sidebar {
+        width: 250px;
+        background-color: #222;
+        color: white;
+        padding: 20px 0;
+        overflow-y: auto;
+      }
+      .sidebar ul {
+        list-style: none;
+      }
+      .sidebar ul li {
+        padding: 12px 20px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      .sidebar ul li:hover {
+        background-color: #333;
+      }
+      .sidebar ul li a {
+        text-decoration: none;
+        color: white;
+      }
+      .main-content {
+        flex-grow: 1;
+        padding: 30px;
+        overflow-y: auto;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .card {
+        background-color: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        min-width: 340px;
+        max-width: 1200px; /* Increase max-width */
+        width: 100%;
+        margin-top: 30px;
+        overflow-x: auto;  /* Enable horizontal scroll if needed */
+      }
+      .card h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+        color: green;
+        text-align: center;
+      }
+      label {
+        font-weight: bold;
+        display: block;
+        margin-bottom: 6px;
+        margin-top: 16px;
+      }
+      input[type="text"],
+      input[type="email"] {
+        width: 100%;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 1rem;
+        background: #f9f9f9;
+        transition: border 0.2s;
+      }
+      input[type="text"]:focus,
+      input[type="email"]:focus {
+        border: 1.5px solid green;
+        outline: none;
+        background: #fff;
+      }
+      .login-btn {
+        background-color: green;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 18px;
+        width: 100%;
+        font-size: 1rem;
+        transition: background 0.2s;
+      }
+      .login-btn:hover {
+        background-color: #007b55;
+      }
+      ul {
+        margin-top: 16px;
+        color: #007bff;
+        font-size: 1em;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+      }
+      th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+      th {
+        background-color: #f2f2f2;
+        color: #333;
+      }
+      tr:hover {
+        background-color: #f1f1f1;
+      }
+      @media (max-width: 700px) {
+        .wrapper {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          min-height: 0;
+        }
+        .main-content {
+          padding: 10px;
+        }
+        .card {
+          padding: 18px 8px;
+          min-width: unset;
+          max-width: 100%;
+        }
+      }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+      <div class="logo">
+        <h1>e-Khairat</h1>
+      </div>
+      <form action="{% url 'logout' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">KELUAR</button>
+      </form>
+    </div>
+    <div class="wrapper">
+      <div class="sidebar">
+        <ul>
+          <li><a href="{% url 'ajk_dashboard' %}">Dashboard</a></li>
+          <li><a href="{% url 'senarai_ahli' %}">Senarai Ahli</a></li>
+          <li><a href="{% url 'senarai_tanggungan' %}">Senarai Tanggungan</a></li>
+          <li><a href="{% url 'ajk_pengurusan_pembayaran' %}">Pengurusan Pembayaran</a></li>
+          <li><a href="{% url 'ajk_pengurusan_kematian' %}">Pengurusan Kematian</a></li>
+          <li><a href="{% url 'ajk_profile'  request.session.AjkID %}">Profile</a></li>
+        </ul>
+      </div>
+      <div class="main-content">
+        <div class="card" style="max-width:1200px;width:100%;overflow-x:auto;">
+          <h2 style="text-align:center;color:green;">Senarai Ahli</h2>
+          <div style="display:flex; gap:40px; justify-content:center; margin-bottom:25px; flex-wrap:wrap;">
+            <div style="background:#f2fff2; border-radius:8px; padding:18px 32px; box-shadow:0 2px 6px rgba(0,128,0,0.07); min-width:220px;">
+              <div style="font-size:16px; color:#333;">Jumlah Ahli</div>
+              <div style="font-size:2em; color:green; font-weight:bold;">{{ total_ahli }}</div>
+            </div>
+            <div style="background:#fff8f2; border-radius:8px; padding:18px 32px; box-shadow:0 2px 6px rgba(255,128,0,0.07); min-width:220px;">
+              <div style="font-size:16px; color:#333;">Jumlah Ahli Tidak Aktif</div>
+              <div style="font-size:2em; color:#e67e22; font-weight:bold;">{{ total_ahli_inactive }}</div>
+            </div>
+          </div>
+          <form method="get" style="margin-bottom:20px; text-align:right; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+            <input type="text" name="q" placeholder="Cari apa-apa..." value="{{ query|default:'' }}" style="padding:6px; width:180px;">
+            <select name="filter_status" style="padding:6px;">
+              <option value="">Semua Status</option>
+              <option value="Bujang" {% if filter_status == "Bujang" %}selected{% endif %}>Bujang</option>
+              <option value="Keluarga" {% if filter_status == "Keluarga" %}selected{% endif %}>Keluarga</option>
+            </select>
+            <select name="filter_approval" style="padding:6px;">
+              <option value="">Semua Kelulusan</option>
+              <option value="pending" {% if filter_approval == "pending" %}selected{% endif %}>Menunggu</option>
+              <option value="approved" {% if filter_approval == "approved" %}selected{% endif %}>Diluluskan</option>
+              <option value="rejected" {% if filter_approval == "rejected" %}selected{% endif %}>Ditolak</option>
+            </select>
+            <!-- Add this dropdown for Meninggal filter -->
+            <select name="filter_meninggal" style="padding:6px;">
+              <option value="">Semua Ahli</option>
+              <option value="ya" {% if filter_meninggal == "ya" %}selected{% endif %}>Meninggal</option>
+              <option value="tidak" {% if filter_meninggal == "tidak" %}selected{% endif %}>Masih Hidup</option>
+            </select>
+            <select name="sort_by" style="padding:6px;">
+              <option value="">Ikut urutan</option>
+              <option value="nama_penuh_ahli" {% if sort_by == "nama_penuh_ahli" %}selected{% endif %}>Nama</option>
+              <option value="nokp_ahli" {% if sort_by == "nokp_ahli" %}selected{% endif %}>No KP</option>
+              <option value="umur_ahli" {% if sort_by == "umur_ahli" %}selected{% endif %}>Umur</option>
+              <option value="status_ahli" {% if sort_by == "status_ahli" %}selected{% endif %}>Status</option>
+              <option value="approval_status" {% if sort_by == "approval_status" %}selected{% endif %}>Kelulusan</option>
+            </select>
+            <button type="submit" style="padding:6px 12px;">Cari/Tapis</button>
+          </form>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>No KP</th>
+                  <th>Nama</th>
+                  <th>Jantina</th>
+                  <th>Tarikh Lahir</th>
+                  <th>No Telefon</th>
+                  <th>Umur</th>
+                  <th>Alamat</th>
+                  <th>Status</th>
+                  <th>Status Kelulusan</th>
+                  <th>Status Ahli</th>
+                  <th>Kematian</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in ahli_status %}
+                <tr>
+                  <td>{{ item.ahli.nokp_ahli }}</td>
+                  <td>{{ item.ahli.nama_penuh_ahli }}</td>
+                  <td>{{ item.ahli.jantina_ahli }}</td>
+                  <td>{{ item.ahli.tarikh_lahir_ahli }}</td>
+                  <td>{{ item.ahli.no_telefon_ahli }}</td>
+                  <td>{{ item.ahli.umur_ahli }}</td>
+                  <td>{{ item.ahli.alamat_ahli }}</td>
+                  <td>{{ item.ahli.status_ahli }}</td>
+                  <td>
+                    {% if item.ahli.approval_status == "approved" %}
+                      <span style="color:green;font-weight:bold;">Diluluskan</span>
+                    {% elif item.ahli.approval_status == "pending" %}
+                      <span style="color:orange;font-weight:bold;">Menunggu</span>
+                    {% elif item.ahli.approval_status == "rejected" %}
+                      <span style="color:red;font-weight:bold;">Ditolak</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if item.active_status == "Aktif" %}
+                      <span style="color:green;">Aktif</span>
+                    {% else %}
+                      <span style="color:red;">Tidak Aktif</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if item.ahli.is_deceased %}
+                      <span style="color:red;font-weight:bold;">Meninggal</span>
+                    {% else %}
+                      <form method="post" action="{% url 'mark_ahli_deceased' item.ahli.nokp_ahli %}" style="display:inline;" onsubmit="return confirmDeceased();">
+                        {% csrf_token %}
+                        <button type="submit" class="login-btn" style="background:#555;">Tanda Meninggal</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if item.ahli.approval_status == "pending" %}
+                      <form method="post" action="{% url 'approve_ahli' item.ahli.nokp_ahli %}" style="display:inline;" onsubmit="return confirmApprove();">
+                        {% csrf_token %}
+                        <button type="submit" class="login-btn" style="background:green;">Luluskan</button>
+                      </form>
+                      <form method="post" action="{% url 'reject_ahli' item.ahli.nokp_ahli %}" style="display:inline;" onsubmit="return confirmReject();">
+                        {% csrf_token %}
+                        <button type="submit" class="login-btn" style="background:red;">Tolak</button>
+                      </form>
+                    {% else %}
+                      <span>-</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+function confirmDeceased() {
+  return confirm("Adakah anda pasti ingin menandakan ahli ini sebagai meninggal dunia?");
+}
+function confirmApprove() {
+  return confirm("Adakah anda pasti ingin meluluskan ahli ini?");
+}
+function confirmReject() {
+  return confirm("Adakah anda pasti ingin menolak permohonan ahli ini?");
+}
+</script>
+</body>
+</html>

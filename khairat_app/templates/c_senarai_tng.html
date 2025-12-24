@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Khairat | Pengerusi Senarai Tanggungan</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .topbar {
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+      }
+      .topbar h1 {
+        color: green;
+      }
+      .logout-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background-color: #e2e2e2;
+      }
+      .wrapper {
+        display: flex;
+        margin-top: 60px;
+        height: calc(100vh - 60px);
+      }
+      .sidebar {
+        width: 250px;
+        background-color: #222;
+        color: white;
+        padding: 20px 0;
+        overflow-y: auto;
+      }
+      .sidebar ul {
+        list-style: none;
+      }
+      .sidebar ul li {
+        padding: 12px 20px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      .sidebar ul li:hover {
+        background-color: #333;
+      }
+      .sidebar ul li a {
+        text-decoration: none;
+        color: white;
+      }
+      .main-content {
+        flex-grow: 1;
+        padding: 30px;
+        overflow-y: auto;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .card {
+        background-color: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        min-width: 340px;
+        max-width: 1200px;
+        margin-top: 30px;
+        overflow-x: auto;
+      }
+      .card h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+        color: green;
+        text-align: center;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        table-layout: auto;
+      }
+      th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+      th {
+        background-color: #f2f2f2;
+        color: #333;
+      }
+      tr:hover {
+        background-color: #f1f1f1;
+      }
+      @media (max-width: 700px) {
+        .wrapper {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          min-height: 0;
+        }
+        .main-content {
+          padding: 10px;
+        }
+        .card {
+          padding: 18px 8px;
+          min-width: unset;
+          max-width: 100%;
+        }
+      }
+      .tanda-meninggal-btn {
+        background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+        color: #fff;
+        border: none;
+        border-radius: 6px;
+        padding: 8px 18px;
+        font-size: 1em;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(231,76,60,0.08);
+        transition: background 0.2s, transform 0.1s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .tanda-meninggal-btn:hover {
+        background: linear-gradient(90deg, #c0392b 0%, #e74c3c 100%);
+        transform: translateY(-2px) scale(1.03);
+      }
+      .login-btn {
+        background-color: green;
+        color: white;
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-top: 0;
+        width: auto;
+        font-size: 1rem;
+        transition: background 0.2s;
+      }
+      .login-btn:hover {
+        background-color: #45a049;
+      }
+    </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">
+      <h1>e-Khairat</h1>
+    </div>
+    <form action="{% url 'logout' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">KELUAR</button>
+      </form>
+  </div>
+
+
+  <div class="wrapper">
+    <div class="sidebar">
+      <ul>
+        <li><a href="{% url 'chairman' %}">Dashboard</a></li>
+        <li><a href="{% url 'manage_ajk' %}">Senarai AJK</a></li>
+        <li><a href="{% url 'c_senarai_ahli' %}">Senarai Ahli</a></li>
+        <li><a href="{% url 'c_senarai_tanggungan' %}">Senarai Tanggungan</a></li>
+        <li><a href="{% url 'c_bayaran' %}">Pengurusan Pembayaran</a></li>
+        <li><a href="{% url 'c_Pkematian' %}">Pengurusan Kematian</a></li>
+        <li><a href="{% url 'chairman_profile' %}">Profile</a></li>
+      </ul>
+    </div>
+    
+    <div class="main-content">
+        <div class="main-content">
+        <div class="card" style="max-width:1200px;width:100%;overflow-x:auto;">
+          <h2 style="text-align:center;color:green;">Senarai Tanggungan</h2>
+          <div style="display:flex; gap:40px; justify-content:center; margin-bottom:25px; flex-wrap:wrap;">
+            <div style="background:#f2fff2; border-radius:8px; padding:18px 32px; box-shadow:0 2px 6px rgba(0,128,0,0.07); min-width:220px;">
+              <div style="font-size:16px; color:#333;">Jumlah Tanggungan</div>
+              <div style="font-size:2em; color:green; font-weight:bold;">{{ total_tanggungan }}</div>
+            </div>
+          </div>
+          <form method="get" style="margin-bottom:20px; text-align:right; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+            <input type="text" name="q" placeholder="Cari apa-apa..." value="{{ query|default:'' }}" style="padding:6px; width:180px;">
+            <select name="sort_by" style="padding:6px;">
+              <option value="">Ikut urutan</option>
+              <option value="nama_penuh" {% if sort_by == "nama_penuh" %}selected{% endif %}>Nama Tanggungan</option>
+              <option value="nokp" {% if sort_by == "nokp" %}selected{% endif %}>No KP Tanggungan</option>
+              <option value="umur" {% if sort_by == "umur" %}selected{% endif %}>Umur</option>
+              <option value="hubungan" {% if sort_by == "hubungan" %}selected{% endif %}>Hubungan</option>
+            </select>
+            <select name="filter_meninggal" style="padding:6px;">
+              <option value="">Semua Ahli</option>
+              <option value="ya" {% if filter_meninggal == "ya" %}selected{% endif %}>Meninggal</option>
+              <option value="tidak" {% if filter_meninggal == "tidak" %}selected{% endif %}>Masih Hidup</option>
+            </select>
+            <button type="submit" style="padding:6px 12px;">Cari/Tapis</button>
+          </form>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>No KP Ahli</th>
+                  <th>Nama Ahli</th>
+                  <th>No KP Tanggungan</th>
+                  <th>Nama Tanggungan</th>
+                  <th>Jantina</th>
+                  <th>Tarikh Lahir</th>
+                  <th>Umur</th>
+                  <th>Hubungan</th>
+                  <th>Kematian</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for tanggungan in tanggungan_list %}
+                <tr>
+                  <td>{{ tanggungan.ahli.nokp_ahli }}</td>
+                  <td>{{ tanggungan.ahli.nama_penuh_ahli }}</td>
+                  <td>{{ tanggungan.nokp }}</td>
+                  <td>{{ tanggungan.nama_penuh }}</td>
+                  <td>{{ tanggungan.jantina }}</td>
+                  <td>{{ tanggungan.tarikh_lahir }}</td>
+                  <td>{{ tanggungan.umur }}</td>
+                  <td>{{ tanggungan.hubungan }}</td>
+                  <td>
+                    {% if tanggungan.is_deceased_tng %}
+                      <span style="color:red;font-weight:bold;">Meninggal</span>
+                    {% else %}
+                      <form method="post" action="{% url 'mark_tanggungan_deceased' tanggungan.nokp %}" style="display:inline;" onsubmit="return confirmTanggunganDeceased();">
+                        {% csrf_token %}
+                        <button type="submit" class="login-btn" style="background:#555;">Tanda Meninggal</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <form method="post" action="{% url 'delete_tanggungan' tanggungan.nokp %}" style="display:inline;" onsubmit="return confirm('Padam tanggungan ini?');">
+                      {% csrf_token %}
+                      <button type="submit" class="tanda-meninggal-btn" style="background: #b30000;">Padam</button>
+                    </form>
+                  </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10" style="text-align:center;">Tiada tanggungan dijumpai.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+  </div>
+  <script>
+    function confirmTanggunganDeceased() {
+      return confirm("Adakah anda pasti ingin menandakan tanggungan ini sebagai meninggal dunia?");
+    }
+  </script>
+</body>
+</html>

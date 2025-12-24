@@ -1,0 +1,202 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Khairat | Bayaran Ahli</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background-color: #f4f4f4; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { background-color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: fixed; width: 100%; top: 0; z-index: 1000; }
+    .topbar h1 { color: green; }
+    .logout-btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; background-color: #e2e2e2; }
+    .wrapper { display: flex; margin-top: 60px; height: calc(100vh - 60px); }
+    .sidebar {
+      width: 220px;
+      background-color: #222;
+      color: white;
+      padding: 20px 0;
+      min-height: 100%;
+    }
+    .sidebar ul { list-style: none; }
+    .sidebar ul li { padding: 12px 20px; font-size: 16px; cursor: pointer; }
+    .sidebar ul li:hover { background-color: #333; }
+    .sidebar ul li a { color: white; text-decoration: none; display: block; }
+    .main-content {
+      flex-grow: 1;
+      padding: 30px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    .card {
+      background-color: white;
+      padding: 30px 40px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      min-width: 340px;
+      max-width: 700px;
+      margin-top: 30px;
+      width: 100%;
+    }
+    .card h2 { font-size: 22px; margin-bottom: 20px; color: green; text-align: center; }
+    .qr-section { text-align: center; margin-bottom: 30px; }
+    .qr-section img { width: 180px; height: 180px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px;}
+    th, td { padding: 10px 12px; border: 1px solid #ddd; text-align: left; }
+    th { background: #f4f4f4; color: #222; }
+    @media (max-width: 700px) {
+      .wrapper { flex-direction: column; }
+      .main-content { padding: 10px; }
+      .card { padding: 18px 8px; min-width: unset; max-width: 100%; }
+      table, th, td { font-size: 0.95em; }
+      .sidebar { width: 100%; }
+    }
+
+    .bayaran-form {
+      margin-top: 25px;
+      background: #f9f9f9;
+      padding: 24px 18px 12px 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .bayaran-form .form-group {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    .bayaran-form label {
+      margin-bottom: 6px;
+      font-weight: 500;
+      color: #222;
+    }
+    .bayaran-form input, .bayaran-form select {
+      padding: 8px 10px;
+      border: 1px solid #bbb;
+      border-radius: 5px;
+      font-size: 1em;
+      background: #fff;
+    }
+    .bayaran-form input:focus, .bayaran-form select:focus {
+      border-color: #4caf50;
+      outline: none;
+    }
+    .daftar-btn {
+      background: #4caf50;
+      color: #fff;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 6px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .daftar-btn:hover {
+      background: #388e3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">
+      <h1>e-Khairat</h1>
+    </div>
+    <form action="{% url 'logout' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">KELUAR</button>
+      </form>
+  </div>
+  <div class="wrapper">
+    <div class="sidebar">
+      <ul>
+        <li><a href="{% url 'ahli_profile' %}">Ahli</a></li>
+        {% if ahli.status_ahli == "Keluarga" %}
+          <li><a href="{% url 'ahli_tanggungan' %}">Tanggungan</a></li>
+        {% endif %}
+        <li><a href="{% url 'ahli_bayaran' %}">Bayaran</a></li>
+      </ul>
+    </div>
+    <div class="main-content">
+      <div class="card">
+        <h2>Pembayaran Yuran</h2>
+        <div class="qr-section">
+          <p>Imbas kod QR untuk membuat bayaran:</p>
+        {% load static %} <img src="{% static "qr.jpg" %}" alt="qr">
+          <p>Atau bayar secara tunai kepada AJK.</p>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Sejarah Transaksi</h2>
+        {% if payment_list %}
+        <table>
+          <tr>
+            <th>Jenis</th>
+            <th>Jumlah (RM)</th>
+            <th>Tarikh</th>
+            <th>Cara Bayaran</th>
+            <th>No Resit</th>
+          </tr>
+          {% for p in payment_list %}
+          <tr>
+            <td>{{ p.get_payment_type_display }}</td>
+            <td>{{ p.amount }}</td>
+            <td>{{ p.payment_date }}</td>
+            <td>{{ p.payment_method|title }}</td>
+            <td>{{ p.receipt_number|default:"-" }}</td>
+          </tr>
+          {% endfor %}
+        </table>
+        {% else %}
+          <p>Tiada transaksi direkodkan.</p>
+        {% endif %}
+      </div>
+      {% if sudah_bayar_tahun_ini %}
+      <div class="card">
+          <p style="text-align: center; color: green;">Anda telah membuat bayaran untuk tahun ini.</p>
+      </div>
+      {% else %}
+      <form action="" method="post" class="bayaran-form">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="payment_type">Jenis Yuran:</label>
+          <select name="payment_type" id="payment_type" required>
+            <option value="">--Pilih--</option>
+            {% if not pernah_bayar_pendaftaran %}
+              <option value="tahunan">Yuran Pendaftaran & Tahunan (RM30)</option>
+            {% else %}
+              <option value="tahunan">Yuran Tahunan (RM20)</option>
+            {% endif %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="amount">Jumlah (RM):</label>
+          <input type="number" name="amount" id="amount" placeholder="{% if not pernah_bayar_pendaftaran %}30{% else %}20{% endif %}" required/>
+        </div>
+        <div class="form-group">
+          <label for="payment_method">Cara Bayaran:</label>
+          <select name="payment_method" id="payment_method" required>
+            <option value="">--Pilih--</option>
+            <option value="qr">QR</option>
+            <option value="tunai">Tunai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="receipt_number">No Resit (QR):</label>
+          <input type="text" name="receipt_number" id="receipt_number" placeholder="1234567890" required/>
+        </div>
+        <div style="text-align:center;">
+          <button type="submit" class="daftar-btn" style="margin-top:10px;">Bayar</button>
+        </div>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

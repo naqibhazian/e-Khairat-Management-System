@@ -1,0 +1,366 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pendaftaran</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #f4f4f4;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px; /* adjust this value to control spacing */
+    }
+
+    .brand img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: green;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: white;
+      padding: 20px 40px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: green;
+    }
+    nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: #333;
+      font-weight: bold;
+    }
+    nav a:hover {
+      color: green;
+    }
+    .login-btn {
+      background-color: green;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .login-btn:hover {
+      background-color: darkgreen;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      padding: 30px 40px;
+    }
+    h1 {
+      text-align: center;
+      color: green;
+      margin-bottom: 30px;
+      font-size: 2rem;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+    .bayar-btn {
+      background-color: #007bff;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #f9f9f9;
+      transition: border 0.2s;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      border: 1.5px solid green;
+      outline: none;
+      background: #fff;
+    }
+    button[type="submit"], .tanggungan-item button, #tanggungan-section button[type="button"] {
+      background-color: green;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 12px;
+      margin-bottom: 10px;
+      transition: background 0.2s;
+    }
+    button[type="submit"]:hover, .tanggungan-item button:hover, #tanggungan-section button[type="button"]:hover {
+      background-color: darkgreen;
+    }
+    #tanggungan-section {
+      margin-top: 30px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    #tanggungan-section h1 {
+      color: #007bff;
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+    .tanggungan-item {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 15px;
+      margin-bottom: 15px;
+      position: relative;
+    }
+    .tanggungan-item hr {
+      margin: 15px 0 0 0;
+      border: none;
+      border-top: 1px solid #eee;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border: 1.5px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      background: #f9f9f9;
+      transition: border 0.2s;
+    }
+    input[type="password"]:focus {
+      border: 1.5px solid green;
+      outline: none;
+      background: #fff;
+    }
+    @media (max-width: 700px) {
+      .container {
+        padding: 20px 10px;
+      }
+    }
+    .daftar-btn {
+      background-color: green;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+      margin: 24px auto 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      box-shadow: 0 2px 8px rgba(39,174,96,0.08);
+    }
+    .daftar-btn:hover {
+      background-color: darkgreen;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      margin: 20px 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .card h2 {
+      color: #333;
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    footer {
+      background-color: #f8f9fa;
+      padding: 30px 40px 10px 40px;
+      border-top: 1px solid #ddd;
+    }
+
+    .footer-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      max-width: 900px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    .footer-contact, .footer-location {
+      flex: 1 1 250px;
+    }
+
+    .footer-contact h4, .footer-location h4 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    @media (max-width: 700px) {
+      .footer-flex {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+      }
+
+      .footer-location iframe {
+        width: 100% !important;
+        height: 180px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="{% static 'logo.jpg' %}" alt="qr">
+      <span class="logo">e-Khairat</span>
+    </div>
+    <nav>
+      <a href="{% url 'index' %}">Utama</a>
+      <a href="{% url 'pendaftaran' %}">Pendaftaran</a>
+    </nav>
+    <a href="{% url 'login' %}"><button class="login-btn">Log Masuk</button></a>
+  </header>
+  <div class="container">
+    <form action="" method="post">
+      {% csrf_token %}
+      <h1>Pendaftaran Ahli</h1>
+      <label>No Kad Pengenalan (ID):
+        <input type="text" name="nokp_ahli" placeholder="890707123345" required/>
+      </label>
+      <label>Nama penuh:
+        <input type="text" name="nama_penuh_ahli" placeholder="Ali bin Abu" required/>
+      </label>
+      <label>Jantina:</label>
+      <select name="jantina_ahli" required>
+        <option value="">--Pilih--</option>
+        <option value="Lelaki">Lelaki</option>
+        <option value="Perempuan">Perempuan</option>
+      </select>
+      <label>Tarikh Lahir:
+        <input type="date" name="tarikh_lahir_ahli" id="tarikh_lahir_ahli" required/>
+      </label>
+      <label>No Telefon:
+        <input type="number" name="no_telefon_ahli" placeholder="0181234020" required/>
+      </label>
+      <label>Kata Laluan:
+        <input type="password" name="password_ahli" required style="width:100%;padding:8px 10px;margin-bottom:10px;border:1px solid #ccc;border-radius:6px;font-size:1rem;background:#f9f9f9;transition:border 0.2s;" placeholder="Masukkan kata laluan"/>
+      </label>
+      <label>Umur:
+        <input type="number" name="umur_ahli" id="umur_ahli" placeholder="35" required readonly/>
+      </label>
+      <label>Alamat:
+        <input type="text" name="alamat_ahli" placeholder="No.24 JLN Warisan Mulia 1/4" required/>
+      </label>
+      <label>Status:</label>
+      <select name="status_ahli" required>
+        <option value="">--Pilih--</option>
+        <option value="Bujang">Bujang</option>
+        <option value="Keluarga">Keluarga</option>
+      </select>
+      <div id="receiptDiv" style="display:none; margin-bottom:15px;">
+        <label for="receipt_number"><b>No Resit (QR)</b></label>
+        <input type="text" name="receipt_number" id="receipt_number" style="width:100%;padding:8px;margin-top:5px;">
+      </div>
+      <button type="submit" class="daftar-btn"> Daftar</button>
+  </div>
+</div>
+  </div>
+  <footer>
+    <div class="footer-flex">
+      <div class="footer-contact">
+        <h4>Customer Support</h4>
+        <p>
+          <span style="font-size:1.2em;">📞</span> +60 12-345 6789<br>
+          <span style="font-size:1.2em;">📧</span> suraualhijrah@gmail.com<br>
+          <span style="color:#888;">Dibuka setiap: Isnin–Khamis, 10am–12pm</span>
+        </p>
+      </div>
+      <div class="footer-location">
+        <h4>Our Location</h4>
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15955.123456789!2d101.700000!3d2.800000!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cdcbf6e7b6b6b6%3A0x123456789abcdef!2sBandar%20Rinching!5e0!3m2!1sen!2smy!4v1620000000000!5m2!1sen!2smy"
+          width="250"
+          height="150"
+          style="border:0; border-radius:8px;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+    <div style="text-align:center; color:#888; font-size:13px; margin-top:20px;">
+      &copy; 2025 e-Khairat. Hak Cipta Terpelihara Surau Al-Hijrah.
+    </div>
+  </footer>
+  <script>
+    document.getElementById('tarikh_lahir_ahli').addEventListener('change', function() {
+      var birthDate = new Date(this.value);
+      var today = new Date();
+      var age = today.getFullYear() - birthDate.getFullYear();
+      var m = today.getMonth() - birthDate.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+      }
+      document.getElementById('umur_ahli').value = age;
+    });
+  </script>
+</body>
+</html>

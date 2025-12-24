@@ -1,0 +1,211 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>e-Khairat | Laman Utama</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    html{
+        scroll-behavior: smooth;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #f4f4f4;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px; /* adjust this value to control spacing */
+    }
+
+    .brand img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: green;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: white;
+      padding: 20px 40px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      color: green;
+    }
+
+    nav a {
+      margin: 0 15px;
+      text-decoration: none;
+      color: #333;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      color: green;
+    }
+
+    .login-btn {
+      background-color: green;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .login-btn:hover {
+      background-color: darkgreen;
+    }
+
+    body { 
+    font-family: 'DM Sans', 
+    sans-serif; background: #f4f4f4; 
+    background-image: url("{% static 'suraudalam.jpg' %}"); 
+    background-size: cover;         
+    background-repeat: no-repeat;   
+    background-position: center; 
+    }
+
+    .login-card { 
+      background: #fff;
+      max-width: 350px; margin: 80px auto; 
+      padding: 30px 30px 20px; 
+      border-radius: 10px; 
+      box-shadow: 0 4px 8px rgba(0,0,0,0.07);
+    }
+
+    h2 { color: green; text-align: center; margin-bottom: 20px;}
+    label { font-weight: bold; display: block; margin-bottom: 6px; }
+    input[type="text"], input[type="password"] { width: 100%; padding: 8px 10px; margin-bottom: 14px; border: 1px solid #ccc; border-radius: 6px; }
+
+    footer {
+      background-color: #f8f9fa;
+      padding: 30px 40px 10px 40px;
+      border-top: 1px solid #ddd;
+    }
+
+    .footer-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      max-width: 900px;
+      margin: 0 auto;
+      flex-wrap: wrap;
+      gap: 30px;
+    }
+
+    .footer-contact, .footer-location {
+      flex: 1 1 250px;
+    }
+
+    .footer-contact h4, .footer-location h4 {
+      margin-bottom: 10px;
+      color: #333;
+    }
+
+    @media (max-width: 700px) {
+      .footer-flex {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+      }
+
+      .footer-location iframe {
+        width: 100% !important;
+        height: 180px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand">
+      <img src="{% static 'logo.jpg' %}" alt="qr">
+      <span class="logo">e-Khairat</span>
+    </div>
+    <nav>
+      <a href="{% url 'index' %}">Utama</a>
+      <a href="{% url 'pendaftaran' %}">Pendaftaran</a>
+    </nav>
+    <a href="{% url 'login' %}"><button class="login-btn">Log Masuk</button></a>
+  </header>
+
+  
+  <div class="login-card">
+    <h2>Log Masuk e-Khairat</h2>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <label>ID:</label>
+      <input type="text" name="user_id" required>
+      <label>Password:</label>
+      <input type="password" name="password" required>
+      <button type="submit" class="login-btn">Log Masuk</button>
+    </form>
+  </div>
+
+
+<footer>
+    <div class="footer-flex">
+      <div class="footer-contact">
+        <h4>Customer Support</h4>
+        <p>
+          <span style="font-size:1.2em;">📞</span> +60 12-345 6789<br>
+          <span style="font-size:1.2em;">📧</span> suraualhijrah@gmail.com<br>
+          <span style="color:#888;">Dibuka setiap: Isnin–Khamis, 10am–12pm</span>
+        </p>
+      </div>
+      <div class="footer-location">
+        <h4>Our Location</h4>
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15955.123456789!2d101.700000!3d2.800000!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31cdcbf6e7b6b6b6%3A0x123456789abcdef!2sBandar%20Rinching!5e0!3m2!1sen!2smy!4v1620000000000!5m2!1sen!2smy"
+          width="250"
+          height="150"
+          style="border:0; border-radius:8px;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+    <div style="text-align:center; color:#888; font-size:13px; margin-top:20px;">
+      &copy; 2025 e-Khairat. Hak Cipta Terpelihara Surau Al-Hijrah.
+    </div>
+  </footer>
+
+</body>
+</html>

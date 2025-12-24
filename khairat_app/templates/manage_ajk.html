@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Khairat | Pengerusi Senarai AJK</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background-color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .topbar h1 {
+      color: green;
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #e2e2e2;
+    }
+
+    .wrapper {
+      display: flex;
+      margin-top: 60px; 
+      height: calc(100vh - 60px);
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #222;
+      color: white;
+      padding: 20px 0;
+      overflow-y: auto;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar ul li {
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    li a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .sidebar ul li:hover {
+      background-color: #333;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .card-container {
+      margin-top: 40px;
+    }
+
+    form {
+      margin-bottom: 30px;
+    }
+
+    form input {
+      padding: 10px;
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    form button {
+      padding: 10px;
+      background-color: green;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .ajk-container {
+      margin-top: 20px;
+      overflow-x: auto;
+    }
+
+    .ajk-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    .ajk-table thead {
+      background-color: #007bff;
+      color: white;
+      text-align: left;
+    }
+
+    .ajk-table th, .ajk-table td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .ajk-table tbody tr:hover {
+      background-color: #f1f1f1;
+    }
+
+    .action-buttons a {
+      margin-right: 10px;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 14px;
+      color: white;
+    }
+
+    .btn-edit {
+      background-color: #28a745;
+    }
+
+    .btn-delete {
+      background-color: #dc3545;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">
+      <h1>e-Khairat</h1>
+    </div>
+    <form action="{% url 'logout' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">KELUAR</button>
+      </form>
+  </div>
+
+  <div class="wrapper">
+
+    <div class="sidebar">
+      <ul>
+         <li><a href="{% url 'chairman' %}">Dashboard</a></li>
+        <li><a href="{% url 'manage_ajk' %}">Senarai AJK</a></li>
+        <li><a href="{% url 'c_senarai_ahli' %}">Senarai Ahli</a></li>
+        <li><a href="{% url 'c_senarai_tanggungan' %}">Senarai Tanggungan</a></li>
+        <li><a href="{% url 'c_bayaran' %}">Pengurusan Pembayaran</a></li>
+        <li><a href="{% url 'c_Pkematian' %}">Pengurusan Kematian</a></li>
+        <li><a href="">Laporan</a></li>
+        <li><a href="{% url 'chairman_profile' %}">Profile</a></li>
+      </ul>
+    </div>
+
+    <div class="main-content">
+      <h2>{% if editing %}Edit AJK{% else %}Tambah AJK{% endif %}</h2>
+
+<form method="POST" style="margin-bottom: 30px;">
+  {% csrf_token %}
+  <input type="hidden" name="form_mode" value="{% if editing %}edit{% else %}create{% endif %}">
+
+  <div style="display: flex; flex-direction: column; gap: 15px; max-width: 400px;">
+    <label>ID:
+      <input type="text" name="AjkID" value="{% if editing %}{{ ajk_to_edit.AjkID }}{% endif %}" {% if editing %}readonly{% endif %} required />
+    </label>
+    <label>Nama Penuh:
+      <input type="text" name="AjkName" value="{% if editing %}{{ ajk_to_edit.AjkName }}{% endif %}" required />
+    </label>
+    <label>Email:
+      <input type="email" name="AjkEmail" value="{% if editing %}{{ ajk_to_edit.AjkEmail }}{% endif %}" required />
+    </label>
+    <label>Password:
+      <input type="password" name="AjkPassword" value="{% if editing %}{{ ajk_to_edit.AjkPassword }}{% endif %}" required />
+    </label>
+
+    <button type="submit" style="padding: 10px; background-color: green; color: white; border: none; border-radius: 6px; cursor: pointer;">
+      {% if editing %}Simpan Perubahan{% else %}Tambah AJK{% endif %}
+    </button>
+
+    {% if editing %}
+      <a href="{% url 'manage_ajk' %}" style="margin-top: 10px; color: red;">Batal Edit</a>
+    {% endif %}
+  </div>
+</form>
+
+
+      <div class="card-container">
+        <h2>Senarai AJK</h2>
+        <div class="ajk-container">
+          <table class="ajk-table" cellpadding="10">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama</th>
+                <th>Email</th>
+                <th>Password</th>
+                <th>Buang</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for ajk in AJK %}
+              <tr>
+                <td>{{ ajk.AjkID }}</td>
+                <td>{{ ajk.AjkName }}</td>
+                <td>{{ ajk.AjkEmail }}</td>
+                <td>{{ ajk.AjkPassword }}</td>
+                <td class="action-buttons">
+                    <a href="#" onclick="confirmDelete('{{ ajk.AjkID }}')" class="btn-delete">Buang</a>
+                </td>      
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="5" style="text-align: center;">Tiada AJK direkodkan.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function confirmDelete(ajkID) {
+    if (confirm("Padam AJK ini?")) {
+      window.location.href = "/e-khairat/delete_ajk/" + ajkID + "/";
+    }
+  }
+</script>
+
+</body>
+</html>

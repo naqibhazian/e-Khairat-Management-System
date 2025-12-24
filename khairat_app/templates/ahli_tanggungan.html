@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahli | Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: 'DM Sans', sans-serif; background-color: #f4f4f4; display: flex; flex-direction: column; min-height: 100vh; }
+      .topbar { background-color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: fixed; width: 100%; top: 0; z-index: 1000; }
+      .topbar h1 { color: green; }
+      .logout-btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; background-color: #e2e2e2; }
+      .wrapper { display: flex; margin-top: 60px; height: calc(100vh - 60px); }
+      .sidebar {
+        width: 220px;
+        background-color: #222;
+        color: white;
+        padding: 20px 0;
+        min-height: 100%;
+      }
+      .sidebar ul { list-style: none; }
+      .sidebar ul li { padding: 12px 20px; font-size: 16px; cursor: pointer; }
+      .sidebar ul li:hover { background-color: #333; }
+      .sidebar ul li a { color: white; text-decoration: none; display: block; }
+      .sidebar .section-title {
+        padding: 10px 20px;
+        font-size: 14px;
+        text-transform: uppercase;
+        color: #999;
+      }
+      .main-content { flex-grow: 1; padding: 30px; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; }
+      .card {
+        background-color: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        min-width: 340px;
+        max-width: 900px; /* or 100% for full width */
+        margin-top: 30px;
+        width: 100%;
+      }
+      .card h2 { font-size: 22px; margin-bottom: 20px; color: green; text-align: center; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+      th, td { padding: 10px 12px; border: 1px solid #ddd; text-align: left; }
+      th { background: #f4f4f4; color: #222; }
+      .update-btn, .login-btn {
+        background-color: green;
+        color: white;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+        transition: background 0.2s;
+      }
+      .update-btn:hover, .login-btn:hover { background-color: #007b55; }
+      .tanggungan-section { margin-top: 40px; }
+      .tanggungan-table th, .tanggungan-table td { border: 1px solid #ccc; }
+      .tanggungan-table th { background: #e8f5e9; }
+      @media (max-width: 700px) {
+        .wrapper { flex-direction: column; }
+        .main-content { padding: 10px; }
+        .card { padding: 18px 8px; min-width: unset; max-width: 100%; }
+        table, th, td { font-size: 0.95em; }
+        .sidebar { width: 100%; }
+      }
+
+      /* Modal styles */
+      .modal-overlay {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1001;
+      }
+      .modal-content {
+        background: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        width: 300px;
+        position: relative;
+      }
+      .close-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
+        font-size: 18px;
+        color: #aaa;
+      }
+      .close-btn:hover {
+        color: #000;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .form-grid div {
+        display: flex;
+        flex-direction: column;
+      }
+      .form-grid label {
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      .form-grid input, .form-grid select {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+
+      .tambah-tanggungan-form {
+        background: #f9fdf9;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 24px 24px 12px 24px;
+        margin-bottom: 32px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        max-width: 700px;
+      }
+      .form-title {
+        color: #2e7d32;
+        margin-bottom: 18px;
+        text-align: center;
+        font-size: 1.2em;
+        font-weight: bold;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px 24px;
+      }
+      .form-grid label {
+        font-size: 0.97em;
+        margin-bottom: 4px;
+        color: #222;
+        font-weight: 500;
+      }
+      .form-grid input[type="text"], .form-grid input[type="number"], .form-grid input[type="date"], .form-grid select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #bdbdbd;
+        border-radius: 6px;
+        background: #f7f7f7;
+        font-size: 1em;
+        transition: border 0.2s;
+      }
+      .form-grid input:focus, .form-grid select:focus {
+        border: 1.5px solid #43a047;
+        outline: none;
+        background: #fff;
+      }
+      .tanggungan-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      }
+      .tanggungan-table th, .tanggungan-table td {
+        padding: 16px 18px;
+        border-bottom: 1px solid #e0e0e0;
+        text-align: left;
+      }
+      .tanggungan-table th {
+        background: #e8f5e9;
+        color: #222;
+        font-size: 1.05em;
+        font-weight: bold;
+      }
+      .tanggungan-table tr:last-child td {
+        border-bottom: none;
+      }
+      .tanggungan-table tr:nth-child(even) {
+        background: #f7f7f7;
+      }
+      .tanggungan-table tr:hover {
+        background: #e0f2f1;
+        transition: background 0.2s;
+      }
+      .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      }
+      @media (max-width: 900px) {
+        .form-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 600px) {
+        .form-grid { grid-template-columns: 1fr; }
+        .tambah-tanggungan-form { padding: 12px 4px 8px 4px; }
+      }
+
+      /* Tanggungan Modal Styles */
+      .tanggungan-modal-content {
+        width: 400px;
+        max-width: 95vw;
+        padding: 32px 32px 22px 32px;
+        border-radius: 14px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      }
+
+      .modal-form-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .modal-form-grid label {
+        font-size: 1em;
+        margin-bottom: 4px;
+        color: #222;
+        font-weight: 500;
+      }
+
+      .modal-form-grid input[type="text"],
+      .modal-form-grid input[type="number"],
+      .modal-form-grid input[type="date"],
+      .modal-form-grid select {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #bdbdbd;
+        border-radius: 6px;
+        background: #f7f7f7;
+        font-size: 1em;
+        transition: border 0.2s;
+      }
+
+      .modal-form-grid input:focus,
+      .modal-form-grid select:focus {
+        border: 1.5px solid #43a047;
+        outline: none;
+        background: #fff;
+      }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+      <div class="logo">
+        <h1>e-Khairat</h1>
+      </div>
+      <button class="logout-btn" onclick="window.location.href='{% url 'logout' %}'">KELUAR</button>
+    </div>
+    <div class="wrapper">
+      <div class="sidebar">
+        <ul>
+          <li><a href="{% url 'ahli_profile' %}">Ahli</a></li>
+          {% if ahli.status_ahli == "Keluarga" %}
+            <li><a href="{% url 'ahli_tanggungan' %}">Tanggungan</a></li>
+          {% endif %}
+          <li><a href="{% url 'ahli_bayaran' %}">Bayaran</a></li>
+        </ul>
+      </div>
+      <div class="main-content">
+        <div class="card" style="margin-top:30px;">
+          <h2>Senarai Tanggungan</h2>
+          <!-- Add Tanggungan Form -->
+          <form action="{% url 'add_tanggungan' %}" method="post" class="tambah-tanggungan-form">
+            {% csrf_token %}
+            <h3 class="form-title">Tambah Tanggungan Baru</h3>
+            <div class="form-grid">
+              <div>
+                <label>No KP</label>
+                <input type="text" name="nokp" placeholder="890706121342" required>
+              </div>
+              <div>
+                <label>Nama Penuh</label>
+                <input type="text" name="nama_penuh" placeholder="Siti binti Aminah" required>
+              </div>
+              <div>
+                <label>Jantina</label>
+                <select name="jantina" required>
+                  <option value="">Pilih Jantina</option>
+                  <option value="Lelaki">Lelaki</option>
+                  <option value="Perempuan">Perempuan</option>
+                </select>
+              </div>
+              <div>
+                <label>Tarikh Lahir</label>
+                <input type="date" name="tarikh_lahir" id="tarikh_lahir_tanggungan" required>
+              </div>
+              <div>
+                <label>Umur</label>
+                <input type="number" name="umur" id="umur_tanggungan" placeholder="56" required readonly>
+              </div>
+              <div>
+                <label>Hubungan</label>
+                <input type="text" name="hubungan" placeholder="Isteri/anak/Isteri 2" required>
+              </div>
+            </div>
+            <div style="text-align:right; margin-top:18px;">
+              <button type="submit" class="login-btn" style="min-width:120px;">Tambah</button>
+            </div>
+          </form>
+          <!-- End Add Tanggungan Form -->
+          {% if tanggungan_list %}
+          <div class="table-responsive">
+            <!-- Improved Tanggungan Table -->
+            <table class="tanggungan-table">
+              <thead>
+                <tr>
+                  <th>No KP</th>
+                  <th>Nama Penuh</th>
+                  <th>Jantina</th>
+                  <th>Tarikh Lahir</th>
+                  <th>Umur</th>
+                  <th>Hubungan</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for t in tanggungan_list %}
+                <tr>
+                  <td>{{ t.nokp }}</td>
+                  <td>{{ t.nama_penuh }}</td>
+                  <td>{{ t.jantina }}</td>
+                  <td>{{ t.tarikh_lahir|date:"M d, Y" }}</td>
+                  <td>{{ t.umur }}</td>
+                  <td>{{ t.hubungan }}</td>
+                  <td>
+                    <button class="update-btn" onclick="openTanggunganModal('{{ t.nokp }}', '{{ t.nama_penuh }}', '{{ t.jantina }}', '{{ t.tarikh_lahir|date:"Y-m-d" }}', '{{ t.umur }}', '{{ t.hubungan }}')">Kemaskini</button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+            <p>Tiada tanggungan didaftarkan.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <script>
+      // Hide all update forms on page load
+      window.onload = function() {
+        document.getElementById('updateAhliForm').style.display = 'none';
+      }
+
+      function toggleForm(nokp) {
+        var form = document.getElementById('form-' + nokp);
+        if (form.style.display === 'none' || form.style.display === '') {
+          form.style.display = 'block';
+        } else {
+          form.style.display = 'none';
+        }
+      }
+
+      function openTanggunganModal(nokp, nama, jantina, tarikh, umur, hubungan) {
+        document.getElementById('tanggungan_nokp').value = nokp;
+        document.getElementById('tanggungan_nama_penuh').value = nama;
+        document.getElementById('tanggungan_jantina').value = jantina;
+        document.getElementById('tanggungan_tarikh_lahir').value = tarikh;
+        document.getElementById('tanggungan_umur').value = umur;
+        document.getElementById('tanggungan_hubungan').value = hubungan;
+        document.getElementById('tanggunganModal').style.display = 'flex';
+
+        // Set the form action dynamically
+        var form = document.getElementById('updateTanggunganForm');
+        form.action = "{% url 'update_tanggungan' 'REPLACE_NOKP' %}".replace('REPLACE_NOKP', nokp);
+      }
+      function closeTanggunganModal() {
+        document.getElementById('tanggunganModal').style.display = 'none';
+      }
+
+      document.getElementById('tarikh_lahir_tanggungan').addEventListener('change', function() {
+        var birthDate = new Date(this.value);
+        var today = new Date();
+        var age = today.getFullYear() - birthDate.getFullYear();
+        var m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+          age--;
+        }
+        document.getElementById('umur_tanggungan').value = age;
+      });
+
+      document.getElementById('tanggungan_tarikh_lahir').addEventListener('change', function() {
+        var birthDate = new Date(this.value);
+        var today = new Date();
+        var age = today.getFullYear() - birthDate.getFullYear();
+        var m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+          age--;
+        }
+        document.getElementById('tanggungan_umur').value = age;
+      });
+    </script>
+
+    <!-- Tanggungan Update Modal -->
+    <div id="tanggunganModal" class="modal-overlay" style="display:none;">
+      <div class="modal-content tanggungan-modal-content">
+        <span class="close-btn" onclick="closeTanggunganModal()">&times;</span>
+        <h3 style="text-align:center; margin-bottom:18px; color:green;">Kemaskini Tanggungan</h3>
+        <form id="updateTanggunganForm" method="post" style="margin-top:10px;">
+          {% csrf_token %}
+          <div class="modal-form-grid">
+            <div>
+              <label>No KP:</label>
+              <input type="text" name="nokp" id="tanggungan_nokp" readonly>
+            </div>
+            <div>
+              <label>Nama Penuh:</label>
+              <input type="text" name="nama_penuh" id="tanggungan_nama_penuh" required>
+            </div>
+            <div>
+              <label>Jantina:</label>
+              <select name="jantina" id="tanggungan_jantina" required>
+                <option value="Lelaki">Lelaki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div>
+              <label>Tarikh Lahir:</label>
+              <input type="date" name="tarikh_lahir" id="tanggungan_tarikh_lahir" required>
+            </div>
+            <div>
+              <label>Umur:</label>
+              <input type="number" name="umur" id="tanggungan_umur" required readonly>
+            </div>
+            <div>
+              <label>Hubungan:</label>
+              <input type="text" name="hubungan" id="tanggungan_hubungan" required>
+            </div>
+          </div>
+          <div style="text-align:right; margin-top:24px;">
+            <button type="submit" class="login-btn" style="min-width:100px;">Simpan</button>
+            <button type="button" class="login-btn" style="background:#aaa;min-width:100px;" onclick="closeTanggunganModal()">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- End Tanggungan Update Modal -->
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Khairat | AJK Pengurusan Kematian</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: #f4f4f4;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+ 
+    .topbar {
+      background-color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .topbar h1{
+      color: green;
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #e2e2e2;
+    }
+
+  
+    .wrapper {
+      display: flex;
+      margin-top: 60px; 
+      height: calc(100vh - 60px);
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #222;
+      color: white;
+      padding: 20px 0;
+      overflow-y: auto;
+    }
+
+    .sidebar ul {
+      list-style: none;
+    }
+
+    .sidebar ul li {
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .sidebar ul li:hover {
+      background-color: #333;
+    }
+
+    li a{
+      text-decoration: none;
+      color: white;
+
+    }
+
+    .sidebar .section-title {
+      padding: 10px 20px;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #999;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      padding: 30px;
+      overflow-y: auto;
+    }
+
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .card a {
+      color: #007bff;
+      text-decoration: none;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+    }
+
+    /* Modal styles */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.3);
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    .modal {
+      background: #fff;
+      padding: 30px 24px;
+      border-radius: 10px;
+      min-width: 320px;
+      max-width: 95vw;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal h3 {
+      margin-top: 0;
+      color: green;
+    }
+
+    .modal label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .modal input,
+    .modal select,
+    .modal textarea {
+      width: 100%;
+      padding: 7px;
+      margin-top: 4px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .modal button {
+      padding: 8px 18px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .modal .add-btn {
+      background: green;
+      color: white;
+    }
+
+    .modal .close-btn {
+      background: #e2e2e2;
+      color: #222;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #fff;
+      font-size: 16px;
+    }
+    th, td {
+      padding: 16px 18px;
+      border-bottom: 1.5px solid #e0e0e0;
+      vertical-align: middle;
+      text-align: left;
+    }
+    th {
+      background: #f2f2f2;
+      font-weight: bold;
+      font-size: 17px;
+      letter-spacing: 0.5px;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    td {
+      white-space: nowrap;
+    }
+
+    .active-filter {
+      box-shadow: 0 0 0 2px green;
+      outline: none;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">
+      <h1>e-Khairat</h1>
+    </div>
+    <form action="{% url 'logout' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">KELUAR</button>
+      </form>
+  </div>
+
+
+  <div class="wrapper">
+  
+    <div class="sidebar">
+      <ul>
+        <li><a href="{% url 'ajk_dashboard' %}">Dashboard</a></li>
+        <li><a href="{% url 'senarai_ahli' %}">Senarai Ahli</a></li>
+        <li><a href="{% url 'senarai_tanggungan' %}">Senarai Tanggungan</a></li>
+        <li><a href="{% url 'ajk_pengurusan_pembayaran' %}">Pengurusan Pembayaran</a></li>
+        <li><a href="{% url 'ajk_pengurusan_kematian' %}">Pengurusan Kematian</a></li>
+        <li><a href="{% url 'ajk_profile' AjkID%}">Profile</a></li>
+      </ul>
+    </div>
+
+    
+    <div class="main-content">
+      <div class="card">
+        <h2 style="text-align:center; color:green; margin-bottom:30px;">Pengurusan Kematian</h2>
+        <div style="display:flex; gap:40px; justify-content:center; margin-bottom:25px; flex-wrap:wrap;">
+          <div style="background:#f2fff2; border-radius:8px; padding:18px 32px; box-shadow:0 2px 6px rgba(0,128,0,0.07); min-width:220px;">
+            <div style="font-size:16px; color:#333;">Jumlah Kematian Selesai</div>
+            <div style="font-size:2em; color:green; font-weight:bold;">{{ total_selesai }}</div>
+          </div>
+          <div style="background:#fff8f2; border-radius:8px; padding:18px 32px; box-shadow:0 2px 6px rgba(255,128,0,0.07); min-width:220px;">
+            <div style="font-size:16px; color:#333;">Jumlah Kematian Belum Selesai</div>
+            <div style="font-size:2em; color:#e67e22; font-weight:bold;">{{ total_belum }}</div>
+          </div>
+        </div>
+        <form method="get" style="margin-bottom:20px; text-align:right; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+          <select name="status" style="padding:6px;">
+            <option value="" {% if not request.GET.status %}selected{% endif %}>Semua Status</option>
+            <option value="Selesai" {% if request.GET.status == "Selesai" %}selected{% endif %}>Selesai</option>
+            <option value="Belum Selesai" {% if request.GET.status == "Belum Selesai" %}selected{% endif %}>Belum Selesai</option>
+          </select>
+          <button type="submit" style="padding:6px 12px;">Tapis</button>
+          <button class="add-btn" type="button" style="background:green; color:white; border:none; border-radius:6px; padding:10px 22px; font-size:16px; font-weight:bold; cursor:pointer; margin-left:10px;" onclick="openModal()">
+            + Tanda Kematian
+          </button>
+        </form>
+        <div style="overflow-x:auto;">
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="background:#f2f2f2;">
+                <th style="padding:12px 15px; text-align:left;">No KP</th>
+                <th style="padding:12px 15px; text-align:left;">Nama Penuh</th>
+                <th style="padding:12px 15px; text-align:left;">Tarikh Kematian</th>
+                <th style="padding:12px 15px; text-align:left;">Ahli</th>
+                <th style="padding:12px 15px; text-align:left;">Jumlah Bayaran (RM)</th>
+                <th style="padding:12px 15px; text-align:left;">Nota</th>
+                {% if kematian_list %}
+                  <th style="padding:12px 15px; text-align:left;">Status Kematian</th>
+                {% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for kematian in kematian_list %}
+              <tr>
+                <td>
+                  {% if kematian.ahli_ref %}
+                    {{ kematian.ahli_ref.nokp_ahli }}
+                  {% else %}
+                    {{ kematian.no_kp }}
+                  {% endif %}
+                </td>
+                <td>
+                  {% if kematian.ahli_ref %}
+                    {{ kematian.ahli_ref.nama_penuh_ahli }}
+                  {% else %}
+                    {{ kematian.nama_penuh }}
+                  {% endif %}
+                </td>
+                <td>{{ kematian.tarikh_kematian }}</td>
+                <td>{% if kematian.ahli %}Ya{% else %}Tidak{% endif %}</td>
+                <td>{{ kematian.jumlah_bayaran }}</td>
+                <td>{{ kematian.nota }}</td>
+                {% if kematian_list %}
+                  <td>
+                    {% if kematian.status_kematian == "Selesai" %}
+                      <span style="color:green;font-weight:bold;">Selesai</span>
+                    {% else %}
+                      <form method="post" action="{% url 'kematian_selesai' %}" style="display:inline;" onsubmit="return confirmSelesaiKematian(this);">
+                        {% csrf_token %}
+                        <input type="hidden" name="kematian_id" value="{{ kematian.id }}">
+                        <button type="submit"
+                          class="mark-selesai-btn"
+                          style="background:orange;color:white;font-weight:bold;border:none;padding:6px 14px;border-radius:5px;cursor:pointer;"
+                          data-nama="{% if kematian.ahli_ref %}{{ kematian.ahli_ref.nama_penuh_ahli }}{% else %}{{ kematian.nama_penuh }}{% endif %}">
+                          Selesai
+                        </button>
+                      </form>
+                    {% endif %}
+                    <!-- Edit Button -->
+                    <button type="button"
+                      class="edit-btn"
+                      style="background:#007bff;color:white;font-weight:bold;border:none;padding:6px 14px;border-radius:5px;cursor:pointer;margin-left:8px;"
+                      onclick="openEditModal('{{ kematian.id }}', '{{ kematian.no_kp }}', '{{ kematian.nama_penuh|escapejs }}', '{{ kematian.tarikh_kematian }}', '{{ kematian.ahli }}', '{{ kematian.jumlah_bayaran }}', '{{ kematian.nota|escapejs }}', '{{ kematian.status_kematian }}')">
+                      Edit
+                    </button>
+                  </td>
+                {% endif %}
+              </tr>
+              {% empty %}
+              <tr><td colspan="7" style="text-align:center;">Tiada rekod kematian.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pop-up Modal Form -->
+<div id="kematianModal" class="modal-bg" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.3); justify-content:center; align-items:center; z-index:2000;">
+  <div class="modal" style="background:#fff; padding:30px 24px; border-radius:10px; min-width:320px; max-width:95vw; box-shadow:0 4px 16px rgba(0,0,0,0.15);">
+    <h3 style="margin-top:0; color:green;">Tanda Kematian</h3>
+    <form id="kematianForm" method="post" action="{% url 'kematian_save' %}">
+      {% csrf_token %}
+      <input type="hidden" name="kematian_id" id="edit_kematian_id">
+      <label>No KP
+        <input type="text" name="no_kp" required style="width:100%;padding:7px;margin-top:4px;border-radius:5px;border:1px solid #ccc;">
+      </label>
+      <label>Nama Penuh
+        <input type="text" name="nama_penuh" required style="width:100%;padding:7px;margin-top:4px;border-radius:5px;border:1px solid #ccc;">
+      </label>
+      <label>Tarikh Kematian
+        <input type="date" name="tarikh_kematian" required style="width:100%;padding:7px;margin-top:4px;border-radius:5px;border:1px solid #ccc;">
+      </label>
+      <label>Ahli
+        <select name="ahli" required style="width:100%;padding:7px;margin-top:4px;border-radius:5px;border:1px solid #ccc;">
+          <option value="Ya">Ya</option>
+          <option value="Tidak">Tidak</option>
+        </select>
+      </label>
+      <label>Jumlah Bayaran (RM)
+        <input type="number" name="jumlah_bayaran" min="0" required style="width:100%;padding:7px;margin-top:4px;border-radius:5px;border:1px solid #ccc;">
+      </label>
+      <label>Nota
+        <textarea name="nota" style="width:100%;padding:7px;margin-top:4px;border-radius:5px;border:1px solid #ccc;" rows="2"></textarea>
+      </label>
+      <label>Status Kematian
+        <select name="status_kematian" required style="width:100%;padding:7px;margin-top:4px;border-radius:5px;border:1px solid #ccc;">
+          <option value="Belum Selesai">Belum Selesai</option>
+          <option value="Selesai">Selesai</option>
+        </select>
+      </label>
+      <div style="margin-top:18px; display:flex; gap:10px; justify-content:flex-end;">
+        <button type="submit" class="add-btn" style="background:green; color:white; border:none; border-radius:6px; padding:8px 18px; font-size:16px; font-weight:bold; cursor:pointer;">Simpan</button>
+        <button type="button" onclick="closeModal()" class="close-btn" style="background:#e2e2e2; color:#222; border:none; border-radius:6px; padding:8px 18px; font-size:16px; cursor:pointer;">Tutup</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Show modal
+  document.querySelector('.add-btn').onclick = function() {
+    document.getElementById('kematianModal').style.display = 'flex';
+  };
+  // Hide modal
+  function closeModal() {
+    document.getElementById('kematianModal').style.display = 'none';
+  }
+
+  function confirmSelesaiKematian(form) {
+  var btn = form.querySelector('.mark-selesai-btn');
+  var nama = btn.getAttribute('data-nama');
+  return confirm("Adakah anda pasti ingin menandakan kematian '" + nama + "' sebagai Selesai?");
+}
+
+function openEditModal(id, no_kp, nama_penuh, tarikh_kematian, ahli, jumlah_bayaran, nota, status_kematian) {
+  document.getElementById('kematianModal').style.display = 'flex';
+  document.getElementById('edit_kematian_id').value = id;
+  document.querySelector('input[name="no_kp"]').value = no_kp;
+  document.querySelector('input[name="nama_penuh"]').value = nama_penuh;
+  document.querySelector('input[name="tarikh_kematian"]').value = tarikh_kematian;
+  document.querySelector('select[name="ahli"]').value = (ahli == "True" || ahli == "Ya") ? "Ya" : "Tidak";
+  document.querySelector('input[name="jumlah_bayaran"]').value = jumlah_bayaran;
+  document.querySelector('textarea[name="nota"]').value = nota;
+  document.querySelector('select[name="status_kematian"]').value = status_kematian;
+}
+</script>
+
+</body>
+</html>

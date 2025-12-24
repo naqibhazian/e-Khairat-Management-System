@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahli | Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: 'DM Sans', sans-serif; background-color: #f4f4f4; display: flex; flex-direction: column; min-height: 100vh; }
+      .topbar { background-color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 10px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); position: fixed; width: 100%; top: 0; z-index: 1000; }
+      .topbar h1 { color: green; }
+      .logout-btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; background-color: #e2e2e2; }
+      .wrapper { display: flex; margin-top: 60px; height: calc(100vh - 60px); }
+      .sidebar {
+        width: 220px;
+        background-color: #222;
+        color: white;
+        padding: 20px 0;
+        min-height: 100%;
+      }
+      .sidebar ul { list-style: none; }
+      .sidebar ul li { padding: 12px 20px; font-size: 16px; cursor: pointer; }
+      .sidebar ul li:hover { background-color: #333; }
+      .sidebar ul li a { color: white; text-decoration: none; display: block; }
+      .sidebar .section-title {
+        padding: 10px 20px;
+        font-size: 14px;
+        text-transform: uppercase;
+        color: #999;
+      }
+      .main-content { flex-grow: 1; padding: 30px; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; }
+      .card { background-color: white; padding: 30px 40px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.05); min-width: 340px; max-width: 700px; margin-top: 30px; }
+      .card h2 { font-size: 22px; margin-bottom: 20px; color: green; text-align: center; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+      th, td { padding: 10px 12px; border: 1px solid #ddd; text-align: left; }
+      th { background: #f4f4f4; color: #222; }
+      .update-btn, .login-btn {
+        background-color: green;
+        color: white;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+        transition: background 0.2s;
+      }
+      .update-btn:hover, .login-btn:hover { background-color: #007b55; }
+      .tanggungan-section { margin-top: 40px; }
+      .tanggungan-table th, .tanggungan-table td { border: 1px solid #ccc; }
+      .tanggungan-table th { background: #e8f5e9; }
+      @media (max-width: 700px) {
+        .wrapper { flex-direction: column; }
+        .main-content { padding: 10px; }
+        .card { padding: 18px 8px; min-width: unset; max-width: 100%; }
+        table, th, td { font-size: 0.95em; }
+        .sidebar { width: 100%; }
+      }
+      .modal-overlay {
+        position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+        background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center;
+        z-index: 2000;
+      }
+      .modal-content {
+        background: #fff; padding: 32px 32px 22px 32px; border-radius: 14px; min-width: 340px; max-width: 480px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+        position: relative;
+        animation: fadeIn 0.2s;
+      }
+      .close-btn {
+        position: absolute; right: 18px; top: 10px; font-size: 2rem; color: #888; cursor: pointer;
+        transition: color 0.2s;
+      }
+      .close-btn:hover { color: #e53935; }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px 28px;
+      }
+      .form-grid label {
+        display: block;
+        font-size: 1em;
+        margin-bottom: 5px;
+        color: #222;
+        font-weight: 500;
+      }
+      .form-grid input[type="text"], .form-grid input[type="number"], .form-grid input[type="date"], .form-grid select {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #bdbdbd;
+        border-radius: 6px;
+        background: #f7f7f7;
+        font-size: 1em;
+        transition: border 0.2s;
+      }
+      .form-grid input:focus, .form-grid select:focus {
+        border: 1.5px solid #43a047;
+        outline: none;
+        background: #fff;
+      }
+      .nice-dropdown {
+        background: #f7f7f7;
+        border-radius: 6px;
+        border: 1px solid #bdbdbd;
+        padding: 9px 12px;
+        font-size: 1em;
+        color: #222;
+      }
+      .login-btn {
+        background-color: #43a047;
+        color: white;
+        padding: 9px 22px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+        margin-left: 8px;
+        transition: background 0.2s;
+      }
+      .login-btn:hover { background-color: #007b55; }
+      @media (max-width: 700px) {
+        .modal-content { min-width: unset; max-width: 98vw; padding: 14px 6px 10px 6px; }
+        .form-grid { grid-template-columns: 1fr; gap: 12px; }
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: scale(0.95);}
+        to { opacity: 1; transform: scale(1);}
+      }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+      <div class="logo">
+        <h1>e-Khairat</h1>
+      </div>
+      <button class="logout-btn" onclick="window.location.href='{% url 'logout' %}'">KELUAR</button>
+    </div>
+    <div class="wrapper">
+      <div class="sidebar">
+        <ul>
+          <li><a href="{% url 'ahli_profile' %}">Ahli</a></li>
+          {% if ahli.status_ahli == "Keluarga" %}
+            <li><a href="{% url 'ahli_tanggungan' %}">Tanggungan</a></li>
+          {% endif %}
+          <li><a href="{% url 'ahli_bayaran' %}">Bayaran</a></li>
+        </ul>
+      </div>
+      <div class="main-content">
+        <div class="card">
+          <h2>Maklumat Ahli</h2>
+          <table>
+            <tr><th>No KP</th><td>{{ ahli.nokp_ahli }}</td></tr>
+            <tr><th>Nama Penuh</th><td>{{ ahli.nama_penuh_ahli }}</td></tr>
+            <tr><th>Jantina</th><td>{{ ahli.jantina_ahli }}</td></tr>
+            <tr><th>Tarikh Lahir</th><td>{{ ahli.tarikh_lahir_ahli }}</td></tr>
+            <tr><th>No Telefon</th><td>{{ ahli.no_telefon_ahli }}</td></tr>
+            <tr><th>Umur</th><td>{{ ahli.umur_ahli }}</td></tr>
+            <tr><th>Alamat</th><td>{{ ahli.alamat_ahli }}</td></tr>
+            <tr><th>Status</th><td>{{ ahli.status_ahli }}</td></tr>
+            <tr><th>Status Kelulusan</th>
+    <td>
+        {% if ahli.approval_status == "approved" %}
+            <span style="color:green;font-weight:bold;">Diluluskan</span>
+        {% elif ahli.approval_status == "pending" %}
+            <span style="color:orange;font-weight:bold;">Menunggu Kelulusan</span>
+        {% elif ahli.approval_status == "rejected" %}
+            <span style="color:red;font-weight:bold;">Ditolak</span>
+        {% else %}
+            {{ ahli.approval_status|title }}
+        {% endif %}
+    </td>
+</tr>
+          </table>
+          <button class="update-btn" onclick="openModal()">Kemaskini Maklumat</button>
+          {% if messages %}
+            <ul>
+              {% for message in messages %}
+                <li>{{ message }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+        </div>
+
+        <!-- Improved Modal Overlay & Form -->
+        <div id="modalOverlay" class="modal-overlay" style="display:none;">
+          <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 style="text-align:center; margin-bottom:18px; color:green;">Kemaskini Maklumat Ahli</h3>
+            <form id="updateAhliForm" method="post" style="margin-top:10px;">
+              {% csrf_token %}
+              <div class="form-grid">
+                <div>
+                  <label>No KP:</label>
+                  <input type="text" name="nokp_ahli" value="{{ ahli.nokp_ahli }}" readonly>
+                </div>
+                <div>
+                  <label>Nama Penuh:</label>
+                  <input type="text" name="nama_penuh_ahli" value="{{ ahli.nama_penuh_ahli }}" required>
+                </div>
+                <div>
+                  <label>Jantina:</label>
+                  <select name="jantina_ahli" required>
+                    <option value="Lelaki" {% if ahli.jantina_ahli == "Lelaki" %}selected{% endif %}>Lelaki</option>
+                    <option value="Perempuan" {% if ahli.jantina_ahli == "Perempuan" %}selected{% endif %}>Perempuan</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Tarikh Lahir:</label>
+                  <input type="date" name="tarikh_lahir_ahli" id="tarikh_lahir_ahli" value="{{ ahli.tarikh_lahir_ahli|date:'Y-m-d' }}" required>
+                </div>
+                <div>
+                  <label>No Telefon:</label>
+                  <input type="text" name="no_telefon_ahli" value="{{ ahli.no_telefon_ahli }}" required>
+                </div>
+                <div>
+                  <label>Umur:</label>
+                  <input type="number" name="umur_ahli" id="umur_ahli" value="{{ ahli.umur_ahli }}" required readonly>
+                </div>
+                <div style="grid-column: 1 / span 2;">
+                  <label>Alamat:</label>
+                  <input type="text" name="alamat_ahli" value="{{ ahli.alamat_ahli }}" required>
+                </div>
+                <div style="grid-column: 1 / span 2;">
+                  <label>Status:</label>
+                  <select name="status_ahli" class="nice-dropdown" required>
+                    <option value="Bujang" {% if ahli.status_ahli == "Bujang" %}selected{% endif %}>Bujang</option>
+                    <option value="Keluarga" {% if ahli.status_ahli == "Keluarga" %}selected{% endif %}>Keluarga</option>
+                  </select>
+                </div>
+              </div>
+              <div style="text-align:right; margin-top:24px;">
+                <button type="submit" class="login-btn" style="min-width:100px;">Simpan</button>
+                <button type="button" class="login-btn" style="background:#aaa;min-width:100px;" onclick="closeModal()">Batal</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <script>
+      function openModal() {
+        document.getElementById('modalOverlay').style.display = 'flex';
+      }
+      function closeModal() {
+        document.getElementById('modalOverlay').style.display = 'none';
+      }
+      document.getElementById('tarikh_lahir_ahli').addEventListener('change', function() {
+        var birthDate = new Date(this.value);
+        var today = new Date();
+        var age = today.getFullYear() - birthDate.getFullYear();
+        var m = today.getMonth() - birthDate.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+          age--;
+        }
+        document.getElementById('umur_ahli').value = age;
+      });
+    </script>
+</body>
+</html>

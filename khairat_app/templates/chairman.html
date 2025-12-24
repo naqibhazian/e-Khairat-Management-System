@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Khairat | Pengerusi Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #007bff;
+      --secondary-color: #28a745;
+      --accent-color: #e67e22;
+      --danger-color: #dc3545;
+      --info-color: #17a2b8;
+      --dark-bg: #222;
+      --light-bg: #f4f4f4;
+      --white: #fff;
+      --text-color: #333;
+      --border-color: #ddd;
+      --shadow-light: rgba(0,0,0,0.05);
+      --shadow-medium: rgba(0,0,0,0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--light-bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      color: var(--text-color);
+    }
+
+    .topbar {
+      background-color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      box-shadow: 0 2px 5px var(--shadow-light);
+      position: fixed;
+      width: 100%;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .topbar h1 {
+      color: var(--secondary-color);
+      font-size: 1.8em;
+      margin: 0;
+    }
+
+    .logout-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #e2e2e2;
+      color: var(--text-color);
+      font-weight: bold;
+      transition: background-color 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      background-color: #d4d4d4;
+    }
+
+    .wrapper {
+      display: flex;
+      margin-top: 60px; /* Height of the topbar */
+      height: calc(100vh - 60px);
+      width: 100%;
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: var(--dark-bg);
+      color: var(--white);
+      padding: 20px 0;
+      overflow-y: auto;
+      flex-shrink: 0; /* Prevent sidebar from shrinking */
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .sidebar ul li {
+      padding: 12px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .sidebar ul li:hover {
+      background-color: #333;
+    }
+
+    .sidebar ul li a {
+      text-decoration: none;
+      color: var(--white);
+      display: block; /* Make the whole list item clickable */
+    }
+
+    .sidebar .section-title {
+      padding: 10px 20px;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #999;
+      margin-top: 15px;
+      margin-bottom: 5px;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      padding: 30px;
+      overflow-y: auto;
+      background-color: var(--light-bg);
+    }
+
+    .main-content h2 {
+      color: var(--text-color);
+      margin-bottom: 25px;
+      font-size: 2em;
+      font-weight: 700;
+    }
+
+    .card-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .card {
+      background-color: var(--white);
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px var(--shadow-light);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 6px 15px var(--shadow-medium);
+    }
+
+    .card h2 {
+      font-size: 1.3em;
+      margin-bottom: 15px;
+      color: var(--text-color);
+    }
+
+    .card .data-value {
+      font-size: 2.5em;
+      font-weight: bold;
+      margin-bottom: 15px;
+      line-height: 1;
+    }
+
+    .card a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: bold;
+      transition: color 0.3s ease;
+    }
+
+    .card a:hover {
+      text-decoration: underline;
+      color: #0056b3;
+    }
+
+    /* Specific card colors */
+    .card:nth-child(1) .data-value { color: var(--secondary-color); } /* Senarai AJK */
+    .card:nth-child(2) .data-value { color: var(--primary-color); } /* Senarai Ahli */
+    .card:nth-child(3) .data-value { color: var(--accent-color); } /* Senarai Tanggungan */
+    .card:nth-child(4) .data-value { color: var(--info-color); } /* Pengurusan Pembayaran */
+    .card:nth-child(5) .data-value { color: var(--danger-color); } /* Pengurusan Kematian */
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 768px) {
+      .wrapper {
+        flex-direction: column;
+        margin-top: 0;
+        height: auto;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        padding: 10px 0;
+        position: static; /* Remove fixed positioning */
+      }
+
+      .sidebar ul {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .sidebar ul li {
+        padding: 10px 15px;
+        font-size: 14px;
+      }
+
+      .main-content {
+        padding: 20px;
+      }
+
+      .card-container {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+      }
+
+      .topbar {
+        position: static; /* Remove fixed positioning */
+        box-shadow: none;
+      }
+
+      body {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .topbar h1 {
+        font-size: 1.5em;
+      }
+
+      .logout-btn {
+        padding: 6px 12px;
+        font-size: 0.9em;
+      }
+
+      .main-content h2 {
+        font-size: 1.5em;
+        margin-bottom: 20px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .card h2 {
+        font-size: 1.1em;
+      }
+
+      .card .data-value {
+        font-size: 2em;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo">
+      <h1>e-Khairat</h1>
+    </div>
+    <form action="{% url 'logout' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">KELUAR</button>
+    </form>
+  </div>
+
+  <div class="wrapper">
+    <div class="sidebar">
+      <ul>
+        <li><a href="{% url 'chairman' %}">Dashboard</a></li>
+        <li><a href="{% url 'manage_ajk' %}">Senarai AJK</a></li>
+        <li><a href="{% url 'c_senarai_ahli' %}">Senarai Ahli</a></li>
+        <li><a href="{% url 'c_senarai_tanggungan' %}">Senarai Tanggungan</a></li>
+        <li><a href="{% url 'c_bayaran' %}">Pengurusan Pembayaran</a></li>
+        <li><a href="{% url 'c_Pkematian' %}">Pengurusan Kematian</a></li>
+        <li><a href="{% url 'chairman_profile' %}">Profile</a></li>
+      </ul>
+    </div>
+    
+    <div class="main-content">
+      <h2>Selamat Datang, Encik {{ chairman.ChairmanName }}</h2>
+      <button id="generate-pdf" class="logout-btn" style="margin-bottom:20px; background:var(--primary-color); color:white;">
+        Generate Report (PDF)
+      </button>
+      <div class="card-container">
+        <div class="card">
+          <h2>Senarai AJK</h2>
+          <div class="data-value">{{ total_ajk }}</div>
+          <a href="{% url 'manage_ajk' %}">Pergi</a>
+        </div>
+        <div class="card">
+          <h2>Senarai Ahli</h2>
+          <div class="data-value">{{ total_ahli }}</div>
+          <a href="{% url 'c_senarai_ahli' %}">Pergi</a>
+        </div>
+        <div class="card">
+          <h2>Senarai Tanggungan</h2>
+          <div class="data-value">{{ total_tanggungan }}</div>
+          <a href="{% url 'c_senarai_tanggungan' %}">Pergi</a>
+        </div>
+        <div class="card">
+          <h2>Pengurusan Pembayaran</h2>
+          <div class="data-value">RM {{ total_pembayaran|floatformat:2 }}</div>
+          <a href="{% url 'c_bayaran' %}">Pergi</a>
+        </div>
+        <div class="card">
+          <h2>Pengurusan Kematian</h2>
+          <div class="data-value">{{ total_kematian }}</div>
+          <a href="{% url 'c_Pkematian' %}">Pergi</a>
+        </div>
+          <div class="card">
+            <h2>Profile</h2>
+            <a href="{% url 'chairman_profile' %}">Pergi</a>
+          </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add jsPDF and html2canvas from CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+document.getElementById('generate-pdf').addEventListener('click', function () {
+  const mainContent = document.querySelector('.main-content');
+  html2canvas(mainContent).then(function(canvas) {
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
+    // Calculate width/height for A4
+    const pdfWidth = 210;
+    const pageHeight = 297;
+    const imgProps = pdf.getImageProperties(imgData);
+    const pdfImgWidth = pdfWidth;
+    const pdfImgHeight = (imgProps.height * pdfImgWidth) / imgProps.width;
+    let position = 0;
+
+    if (pdfImgHeight < pageHeight) {
+      pdf.addImage(imgData, 'PNG', 0, position, pdfImgWidth, pdfImgHeight);
+    } else {
+      // If content is longer than one page
+      let heightLeft = pdfImgHeight;
+      while (heightLeft > 0) {
+        pdf.addImage(imgData, 'PNG', 0, position, pdfImgWidth, pdfImgHeight);
+        heightLeft -= pageHeight;
+        if (heightLeft > 0) {
+          pdf.addPage();
+          position = 0;
+        }
+      }
+    }
+    pdf.save('laporan-dashboard.pdf');
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Khairat | AJK Pengurusan Pembayaran</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+      .topbar {
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 20px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+      }
+      .topbar h1 { color: green; }
+      .logout-btn {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        background-color: #e2e2e2;
+      }
+      .wrapper {
+        display: flex;
+        margin-top: 60px;
+        height: calc(100vh - 60px);
+      }
+      .sidebar {
+        width: 250px;
+        background-color: #222;
+        color: white;
+        padding: 20px 0;
+        overflow-y: auto;
+      }
+      .sidebar ul { list-style: none; }
+      .sidebar ul li {
+        padding: 12px 20px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      .sidebar ul li:hover { background-color: #333; }
+      .sidebar ul li a { text-decoration: none; color: white; }
+      .main-content {
+        flex-grow: 1;
+        padding: 30px;
+        overflow-y: auto;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+      .card {
+        background-color: white;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        min-width: 340px;
+        max-width: 1200px;
+        margin-top: 30px;
+        overflow-x: auto;
+      }
+      .card h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+        color: green;
+        text-align: center;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        table-layout: auto;
+      }
+      th, td {
+        padding: 12px 15px;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+      }
+      th {
+        background-color: #f2f2f2;
+        color: #333;
+      }
+      tr:hover { background-color: #f1f1f1; }
+      @media (max-width: 700px) {
+        .wrapper { flex-direction: column; }
+        .sidebar { width: 100%; min-height: 0; }
+        .main-content { padding: 10px; }
+        .card { padding: 18px 8px; min-width: unset; max-width: 100%; }
+      }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+      <div class="logo">
+        <h1>e-Khairat</h1>
+      </div>
+      <form action="{% url 'logout' %}" method="post" style="margin:0;">
+        {% csrf_token %}
+        <button class="logout-btn" type="submit">KELUAR</button>
+      </form>
+    </div>
+    <div class="wrapper">
+      <div class="sidebar">
+        <ul>
+          <li><a href="{% url 'ajk_dashboard' %}">Dashboard</a></li>
+          <li><a href="{% url 'senarai_ahli' %}">Senarai Ahli</a></li>
+          <li><a href="{% url 'senarai_tanggungan' %}">Senarai Tanggungan</a></li>
+          <li><a href="{% url 'ajk_pengurusan_pembayaran' %}">Pengurusan Pembayaran</a></li>
+          <li><a href="{% url 'ajk_pengurusan_kematian' %}">Pengurusan Kematian</a></li>
+          {% if ajk and ajk.AjkID %}
+          <li><a href="{% url 'ajk_profile' ajk.AjkID %}">Profile</a></li>
+          {% else %}
+          <li><span>-</span></li>
+          {% endif %}
+        </ul>
+      </div>
+      <div class="main-content">
+        <div class="card" style="max-width:1200px;width:100%;overflow-x:auto;">
+          <h2 style="text-align:center;color:green;">Pengurusan Pembayaran</h2>
+          
+          <!-- Summary Section -->
+          <div style="display:flex; gap:40px; justify-content:center; margin-bottom:25px; flex-wrap:wrap;">
+            <div style="background:#f2fff2; border-radius:8px; padding:18px 32px; box-shadow:0 2px 6px rgba(0,128,0,0.07); min-width:220px;">
+              <div style="font-size:16px; color:#333;">Jumlah Kutipan</div>
+              <div style="font-size:2em; color:green; font-weight:bold;">RM {{ total_collected|floatformat:2 }}</div>
+            </div>
+            <div style="background:#fff8f2; border-radius:8px; padding:18px 32px; box-shadow:0 2px 6px rgba(255,128,0,0.07); min-width:220px;">
+              <div style="font-size:16px; color:#333;">Baki Belum Bayar</div>
+              <div style="font-size:2em; color:#e67e22; font-weight:bold;">RM {{ outstanding|floatformat:2 }}</div>
+            </div>
+          </div>
+
+          <!-- Search/Sort Bar -->
+          <form method="get" style="margin-bottom:20px; text-align:right; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+            <input type="text" name="q" placeholder="Cari apa-apa..." value="{{ query|default:'' }}" style="padding:6px; width:180px;">
+            <select name="sort_by" style="padding:6px;">
+              <option value="">Ikut urutan</option>
+              <option value="ahli__nama_penuh_ahli" {% if sort_by == "ahli__nama_penuh_ahli" %}selected{% endif %}>Nama Ahli</option>
+              <option value="payment_date" {% if sort_by == "payment_date" %}selected{% endif %}>Tarikh Bayaran</option>
+              <option value="payment_method" {% if sort_by == "payment_method" %}selected{% endif %}>Kaedah</option>
+            </select>
+            <button type="submit" style="padding:6px 12px;">Cari/Tapis</button>
+          </form>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Ahli</th>
+                  <th>No KP Ahli</th>
+                  <th>Tarikh Bayaran</th>
+                  <th>Jumlah (RM)</th>
+                  <th>Kaedah</th>
+                  <th>No Resit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for payment in payment_list %}
+                <tr>
+                  <td>{{ payment.ahli.nama_penuh_ahli }}</td>
+                  <td>{{ payment.ahli.nokp_ahli }}</td>
+                  <td>{{ payment.payment_date }}</td>
+                  <td>{{ payment.amount }}</td>
+                  <td>{{ payment.payment_method }}</td>
+                  <td>{{ payment.receipt_number }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center;">Tiada rekod pembayaran dijumpai.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+</body>
+</html>
