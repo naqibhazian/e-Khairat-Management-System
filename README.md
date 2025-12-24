@@ -200,7 +200,6 @@ e-Khairat System
 - **HTML5** - Structure and content (Django Templates)
 - **CSS3** - Styling and responsive design
 - **JavaScript** - Client-side interactivity and validation
-- **Bootstrap** (optional) - UI components and responsiveness
 
 ### Development Tools
 - **Django Admin** - Built-in administration interface
